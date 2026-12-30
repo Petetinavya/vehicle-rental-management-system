@@ -1,0 +1,154 @@
+{
+  "info": {
+    "name": "Vehicle Rental Management System (DriveEase)",
+    "description": "Complete Postman collection for all microservices routed through Spring Cloud API Gateway (http://localhost:8090).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8090" },
+    { "key": "jwtToken", "value": "" },
+    { "key": "bookingId", "value": "1" },
+    { "key": "paymentId", "value": "1" },
+    { "key": "vehicleId", "value": "1" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{jwtToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "1. Auth Service",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Tester\",\n  \"email\": \"tester@example.com\",\n  \"password\": \"Test@1234\",\n  \"phone\": \"+91-9876500000\",\n  \"address\": \"Hyderabad\",\n  \"licenseNumber\": \"TS09-2026-0001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (Auto-saves JWT)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const data = pm.response.json();",
+                "if (data.token) { pm.collectionVariables.set('jwtToken', data.token); }"
+              ]
+            }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@driveease.com\",\n  \"password\": \"Admin@123\"\n}"
+            }
+          }
+        },
+        { "name": "Get Current User", "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" } },
+        { "name": "Validate Token", "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/validate" } },
+        { "name": "Logout (Revoke Token)", "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/logout" } }
+      ]
+    },
+    {
+      "name": "2. Vehicle Service",
+      "item": [
+        { "name": "Get All Vehicles", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/vehicles" } },
+        { "name": "Search Vehicles", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/vehicles/search?type=SUV&status=AVAILABLE&maxPrice=5000&sort=price_asc" } },
+        { "name": "Get Available Vehicles", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/vehicles/available" } },
+        { "name": "Check Vehicle Availability", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}/availability" } },
+        {
+          "name": "Add Vehicle (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/vehicles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleName\": \"Kia EV6 GT-Line\",\n  \"brand\": \"Kia\",\n  \"model\": \"EV6\",\n  \"vehicleType\": \"ELECTRIC\",\n  \"registrationNumber\": \"TS-09-EV-9090\",\n  \"pricePerDay\": 4800,\n  \"availabilityStatus\": \"AVAILABLE\",\n  \"fuelType\": \"Electric\",\n  \"transmission\": \"Automatic\",\n  \"seatingCapacity\": 5,\n  \"modelYear\": 2025,\n  \"description\": \"Ultra-fast charging electric crossover.\"\n}"
+            }
+          }
+        },
+        { "name": "Delete Vehicle (Admin)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/vehicles/{{vehicleId}}" } }
+      ]
+    },
+    {
+      "name": "3. Booking Service",
+      "item": [
+        {
+          "name": "Create Booking",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/bookings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": 1,\n  \"pickupDate\": \"2027-01-10\",\n  \"returnDate\": \"2027-01-12\",\n  \"pickupLocation\": \"Hyderabad Airport Hub\",\n  \"notes\": \"Capstone API test\"\n}"
+            }
+          }
+        },
+        { "name": "My Bookings", "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings/my" } },
+        { "name": "All Bookings (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings" } },
+        { "name": "Booking Stats (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings/stats" } },
+        { "name": "Confirm Booking (Admin)", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/bookings/{{bookingId}}/confirm" } },
+        { "name": "Return Vehicle (Admin)", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/bookings/{{bookingId}}/return" } },
+        { "name": "Cancel Booking", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel" } }
+      ]
+    },
+    {
+      "name": "4. Payment Service (Simulated)",
+      "item": [
+        {
+          "name": "Create Simulated Payment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": 1,\n  \"amount\": 13500,\n  \"paymentMethod\": \"CARD\",\n  \"cardLast4\": \"4242\",\n  \"paymentNotes\": \"Simulated capstone checkout\"\n}"
+            }
+          }
+        },
+        { "name": "My Payments", "request": { "method": "GET", "url": "{{baseUrl}}/api/payments/my" } },
+        { "name": "Generate Invoice", "request": { "method": "GET", "url": "{{baseUrl}}/api/payments/{{paymentId}}/invoice" } }
+      ]
+    },
+    {
+      "name": "5. Notification Service",
+      "item": [
+        { "name": "My Notifications", "request": { "method": "GET", "url": "{{baseUrl}}/api/notifications/my" } },
+        { "name": "Unread Count", "request": { "method": "GET", "url": "{{baseUrl}}/api/notifications/unread-count" } },
+        { "name": "Mark All Read", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/notifications/read-all" } }
+      ]
+    },
+    {
+      "name": "6. User & Feedback Service",
+      "item": [
+        { "name": "All Users (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/api/users" } },
+        { "name": "All Reviews", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/feedback" } },
+        {
+          "name": "Submit Review",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/feedback",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": 1,\n  \"rating\": 5,\n  \"comment\": \"Clean vehicle and effortless booking flow!\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

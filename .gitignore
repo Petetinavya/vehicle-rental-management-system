@@ -1,0 +1,66 @@
+# =====================================================================
+# Vehicle Rental Management System — .gitignore
+# Never commit credentials, secrets, build artifacts, or IDE files.
+# =====================================================================
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.p12
+secrets.*
+credentials.*
+application-local.yml
+application-local.properties
+
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+replay_pid*
+.mvn/timing.properties
+!.mvn/wrapper/maven-wrapper.jar
+
+# Node / Vite / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+node_modules/
+dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDEs & Editors
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+*.swp
+*.swo
+*~
+
+# OS & Misc
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+logs/
+*.pid
+.pids/
+data/
+*.mv.db
+*.trace.db
